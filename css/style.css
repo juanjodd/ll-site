@@ -245,7 +245,6 @@ footer p { font-size: .75rem; color: #555; }
 #stseries-wrap p.hl, .leaflet-popup-content p.hl { display: flex; overflow-x: auto; overflow-y: hidden; }
 .fcbars { padding-inline: .6rem; }                /* edge labels hang nowhere to */
 .leaflet-popup-content .fbar, .leaflet-popup-content .obar { max-height: calc(100% - .72rem); }
-#stseries-wrap .fbar, #stseries-wrap .obar { max-height: calc(100% - .82rem); }
 /* the BALLOON (v6.1, Juanjo): ONE letter per day again — ten columns have to live
    inside a 360 px balloon — and the line is CENTRED in it, the way the balloon centres
    its own name.  `safe center` is written twice on purpose: a browser that knows it
@@ -254,23 +253,29 @@ footer p { font-size: .75rem; color: #555; }
 .leaflet-popup-content p.hl { justify-content: center; justify-content: safe center; }
 .leaflet-popup-content .fctrack { width: .98rem; height: 2.3rem; }
 .leaflet-popup-content .fcbars { gap: .15rem; padding-inline: .3rem; }
-/* v6.0 (Juanjo): THE CARD'S PLOT is a little BIGGER, sits CENTRED, and never scrolls.
-   The ten columns share the card the way the station page's share their box (v4.5):
-   every day takes an equal slice of the room there is and the track fills it up to a
-   sensible width, so the figure can never be wider than the card — and `overflow:
-   visible` says it out loud: this box is not a scroller, and today's hairline, which
-   the old x-scroll clipped, is drawn whole (hence the taller margin above the line). */
+/* v6.0 → v6.5 (Juanjo): THE FIGURE, WRITTEN ONCE.  The card of the selected place and the
+   page per place draw the same ten days, so from v6.5 they draw them the SAME SIZE: one
+   declaration list, both homes, and no second set of numbers free to drift.  The ten columns
+   share the box the way v6.0 arranged them — every day takes an equal slice of the room there
+   is and the track fills it up to a sensible width — and `overflow: visible` says it out loud:
+   this box is not a scroller, and today's hairline, which the old x-scroll clipped, is drawn
+   whole (hence the taller margin above the line).  v6.4 grew the card to 2.5 × 5.1 rem with
+   .66/.64 rem figures; v6.5 hands the page exactly that.
+   The BALLOON keeps its .98 × 2.3 rem columns (its own rule above): it lives inside a 360 px
+   bubble, its labels are one letter, and it has two lines of litres under the bars.  It never
+   asked.  A phone is the one exception the page keeps, and it is an exception of WIDTH only —
+   see the last block of the station section; same height, same figures. */
 #card p.hl { display: flex; justify-content: center; overflow: visible; margin-top: .75rem; }
-#card .fcbars { display: flex; width: 100%; max-width: 33rem; margin-inline: auto;
-  gap: .16rem; padding-inline: .3rem; }
-#card .fcbars .fcday { flex: 1 1 0; min-width: 0; }
-/* v6.4 (Juanjo): higher AND wider — and this is the card only.  The BALLOON keeps its
-   .98 × 2.3 rem columns (its own rule above): it lives inside a 360 px bubble, its labels
-   are one letter, and it has two lines of litres under the bars.  It never asked. */
-#card .fcbars .fctrack { width: 100%; max-width: 2.5rem; height: 5.1rem; }
-#card .fcbars .fbar, #card .fcbars .obar { max-height: calc(100% - .86rem); }
-#card .fcbars .fbar b, #card .fcbars .obar b { font-size: .66rem; }
-#card .fcbars .fcwd { font-size: .64rem; padding-inline: 0; }
+#card .fcbars, #stseries-wrap .fcbars { display: flex; width: 100%; max-width: 33rem;
+  margin-inline: auto; gap: .16rem; padding-inline: .3rem; }
+#card .fcbars .fcday, #stseries-wrap .fcbars .fcday { flex: 1 1 0; min-width: 0; }
+#card .fcbars .fctrack, #stseries-wrap .fcbars .fctrack { width: 100%; max-width: 2.5rem;
+  height: 5.1rem; }
+#card .fcbars .fbar, #card .fcbars .obar,
+#stseries-wrap .fcbars .fbar, #stseries-wrap .fcbars .obar { max-height: calc(100% - .86rem); }
+#card .fcbars .fbar b, #card .fcbars .obar b,
+#stseries-wrap .fcbars .fbar b, #stseries-wrap .fcbars .obar b { font-size: .66rem; }
+#card .fcbars .fcwd, #stseries-wrap .fcbars .fcwd { font-size: .64rem; padding-inline: 0; }
 /* The quantity lines (req. 3, v2.3): each line is a number cell and a words cell.  The
    number is right-aligned inside a box as wide as the widest number of that place
    (`--qw`, set by detailLines in `ch` = tabular digits), so the lines line up **by their
@@ -287,7 +292,8 @@ footer p { font-size: .75rem; color: #555; }
 /* v5.2: the five-day promise wears the site's own blue (the h1's #4393c3) and the
    same font-size as the line under it — one voice, two shades, no shrinking */
 .q .tot b, .q .tot i { color: #4393c3; }
-#card .q { font-size: .95rem; }
+#card .q, #stacc .q { font-size: .95rem; }   /* v6.5 (Juanjo): the page's litres lines are the
+   card's litres lines — same words, same size, and one place in the file where that is said */
 .leaflet-popup-content .q { font-size: .85rem; }
 
 /* The intro block (req. 8): app.js lifts this element into the popup below on
@@ -366,14 +372,23 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
    v6.2: the picture is the SMALLER partner — the litres lines are the sentence the
    visitor comes to read, and a series that stretched to every remaining pixel broke them
    into five short lines.  v6.4: and the row begins at 60 rem, which is where those lines
-   demonstrably keep their shape beside a 22 rem picture; between 58 and 60 the page stays
-   stacked and the plot has the width to itself.  Sizes below, after v4.5. */
+   demonstrably keep their shape.  v6.5: the picture is no longer smaller — the row is the
+   CARD's row, the same two measures, because Juanjo asked the page to read exactly like the
+   ficha he selected from; between 58 and 60 rem the page stays stacked and the plot has the
+   width to itself. */
 #sttop { display: grid; gap: .3rem 1.6rem; grid-template-columns: minmax(0, 1fr);
   align-items: center; }
-#stacc .q { font-size: .92rem; margin-top: .1rem; }        /* the five-day and hydro-year lines */
+#stacc .q { margin-top: .1rem; }        /* its size is the card's, said at .q above (v6.5) */
 #sttop #stacc { margin-bottom: .85rem; }
 @media (min-width: 60rem) {
-  #sttop { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); }
+  /* THE ROW IS THE CARD'S ROW, MEASURE FOR MEASURE.  `minmax(13rem, 1fr) minmax(0, 26rem)` is
+     copied from the card's own rule (its `@media (min-width: 48rem)` block, v6.1) on purpose:
+     the same two columns, so the picture gets the same 26 rem it gets on the index page — and
+     there, with the shared geometry, ten tracks of 2.4 rem and figures of .66/.64 rem,
+     identical to the card's down to the pixel.  Below 60 rem the page stacks and the plot has
+     the width to itself, capped by the card's own 33 rem: the same figure, more air around it,
+     never a bigger one. */
+  #sttop { grid-template-columns: minmax(13rem, 1fr) minmax(0, 26rem); }
   #sttop #stacc { margin-bottom: 0; }
 }
 #place .meta { display: flex; justify-content: space-between; align-items: baseline;
@@ -402,44 +417,25 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 #sttable-wrap details > summary h2 { margin: 0; }        /* the fold owns its own air */
 #sttable-wrap details > summary:hover h2 { color: #1a1a1a; }
 #sttable-wrap details > summary:focus-visible { outline: 1px dotted #999; outline-offset: 2px; }
-#stseries-wrap .fctrack { width: 2.05rem; height: 4.5rem; } /* the grown-up series, on a phone */
-#stseries-wrap .fbar b, #stseries-wrap .obar b { font-size: .62rem; }
-#stseries-wrap .fcwd { font-size: .62rem; }
-#stseries-wrap .fdash { font-size: .9rem; }
-/* v4.5 (Juanjo): on any screen from 480 px up there is room to spare — the ten
-   columns SPREAD across the box (flex, equal share, capped so an ultrawide
-   doesn't stretch them into slabs) and grow taller.  Below 480 px nothing
-   changes: the fixed 2.05rem columns and the sideways scroll that a phone
-   earns honestly.  The balloon and the map-page card are not in this rule's
-   reach — they never scroll and never needed to grow. */
-@media (min-width: 30rem) {
-  #stseries-wrap .fcbars { display: flex; width: 100%; max-width: 52rem;
-    margin-inline: auto; }
-  #stseries-wrap .fcbars .fcday { flex: 1 1 0; min-width: 0; }
-  #stseries-wrap .fctrack { width: 100%; max-width: 5rem; height: 5.4rem; }
-  #stseries-wrap .fbar b, #stseries-wrap .obar b { font-size: .72rem; }
-  #stseries-wrap .fcwd { font-size: .72rem; }
-}
-/* v6.2 (Juanjo): WHERE THE PAGE SHARES THE ROW, THE PICTURE IS THE SMALLER PARTNER: the
-   ten columns keep three letters and every number, but the box is capped at 22 rem so the
-   litres lines on the left read as sentences, not as five short broken staves.
-   v6.4 (Juanjo): inside that cap the columns are as wide as they can be and the tracks
-   stand up to 4.9 rem — a figure to read, not a footnote.  Below 60 rem the page stacks,
-   the plot has the width to itself and the v4.5 growth above still rules. */
-@media (min-width: 60rem) {
-  #stseries-wrap .fcbars { max-width: 22rem; }
-  #stseries-wrap .fcbars .fctrack { max-width: 2.05rem; height: 4.9rem; }
-  #stseries-wrap .fcbars .fbar b, #stseries-wrap .fcbars .obar b { font-size: .64rem; }
-  #stseries-wrap .fcbars .fcwd { font-size: .62rem; }
-}
-/* v6.4 (Juanjo): higher, and the phone pays ONLY with air.  Its ten columns keep the
-   2.05 rem they have always had, because that is what fits all ten inside 390 px — the
-   morning I gave them 2.2 rem, the last day slid out of sight.  So the box's own padding
-   and the gaps between the days tighten instead, which is more than the height needs and
-   costs no day.  This block is the LAST word over the series on purpose: the fixed phone
-   sizes above share its specificity, and in CSS the later rule wins. */
+/* v6.5 (Juanjo): the size rules that used to live here — 2.05 × 4.5 rem on a phone, the ten
+   columns stretched to 5 × 5.4 rem across a tablet, 2.05 × 4.9 rem squeezed into the shared
+   row, and four different label sizes to go with them — are GONE.  The figure the card wears
+   is now the figure this page wears, written once further up, which is what «igual que en la
+   ficha» means kept in CSS: grow it later and both grow together.  Only one thing survives
+   below, because it is not about size at all: the sideways scroll a phone has always earned.
+   The width the row gives the picture is said where the row is said, with #sttop above. */
+/* v6.4 (Juanjo): the phone pays ONLY with air.  Its ten columns keep the 2.05 rem they have
+   always had, because that is what fits all ten inside 390 px — the morning I gave them 2.2
+   rem, the last day slid out of sight — so the gaps and the box's own padding tighten instead.
+   v6.5: height and figures are the card's now (5.1 rem, .66/.64), because nothing about a
+   phone asks for them smaller; only the WIDTH is still its own, with the scroll that goes
+   with it.  This block is the LAST word over the series on purpose: it shares the shared
+   rule's specificity, and in CSS the later rule wins. */
 @media (max-width: 29.99rem) {
-  #stseries-wrap .fcbars { padding-inline: .3rem; gap: .14rem; }
+  #stseries-wrap .fcbars { display: inline-flex; width: max-content; max-width: none;
+    padding-inline: .3rem; gap: .14rem; }
+  #stseries-wrap .fcbars .fcday { flex: none; }
+  #stseries-wrap .fcbars .fctrack { width: 2.05rem; max-width: none; }
 }
 /* v6.2 (Juanjo): the small print about black and blue is no longer squeezed into the
    column the picture owns — it runs the whole page, above the fold. */
