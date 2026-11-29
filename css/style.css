@@ -63,6 +63,21 @@ header .sub .hy { flex: none; }
 
 #card { border: 1px solid #ddd; border-radius: .5rem; margin: .5rem .75rem; padding: .6rem .8rem; }
 #card h2 { border-left: 6px solid #b0b8bf; padding-left: .5rem; }
+/* v6.1 (Juanjo): the card is read title → words → picture, and from 40 rem up the
+   words take the LEFT column with the plot to their RIGHT.  Narrower than that there
+   is no row to share: the grid is one column and the order IS the reading order —
+   name, litres, bars (app.js emits the words first, see detailLines).  The head
+   spans both columns because it is the title of the whole card, not of the words.
+   48 rem, and a FLOOR under the words, because the row is a real one: at 640 px the
+   litres lines collapsed to two words per line next to a full-size plot.  The plot
+   shrinks willingly (its tracks are `width: 100%`); the words must not. */
+#card { display: grid; gap: .25rem 1.4rem; grid-template-columns: minmax(0, 1fr);
+  align-items: center; }
+#card .cardhead { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  #card { grid-template-columns: minmax(13rem, 1fr) minmax(0, 26rem); }
+  #card p.hl { margin-top: 0; }                     /* its own row now, not a new line */
+}
 /* v3.5: the card's place name is a LINK — it opens the place's own page (ten days,
    the table, the zoomed map).  A real anchor: middle-click, "open in new tab" and the
    keyboard all work because it is the thing itself, not a gesture imitating one. */
@@ -212,17 +227,34 @@ footer p { font-size: .75rem; color: #555; }
    inline-flex figure sat on a baseline and its box could end shorter than the figure
    itself — which showed a useless scrollbar at the right.  Box fits figure, y never
    scrolls, and the today-hairline that pokes above was clipped by the x-scroll here
-   already — nothing new to hide. */
-#card p.hl, #stseries-wrap p.hl, .leaflet-popup-content p.hl { display: flex; overflow-x: auto; overflow-y: hidden; }
+   already — nothing new to hide.  v6.0: the card is NOT in this list any more: its
+   plot shares its own box instead of scrolling (below). */
+#stseries-wrap p.hl, .leaflet-popup-content p.hl { display: flex; overflow-x: auto; overflow-y: hidden; }
 .fcbars { padding-inline: .6rem; }                /* edge labels hang nowhere to */
 .leaflet-popup-content .fbar, .leaflet-popup-content .obar { max-height: calc(100% - .72rem); }
-#card .fcbars .fbar, #card .fcbars .obar { max-height: calc(100% - .84rem); }
 #stseries-wrap .fbar, #stseries-wrap .obar { max-height: calc(100% - .82rem); }
+/* the BALLOON (v6.1, Juanjo): ONE letter per day again — ten columns have to live
+   inside a 360 px balloon — and the line is CENTRED in it, the way the balloon centres
+   its own name.  `safe center` is written twice on purpose: a browser that knows it
+   keeps the left end reachable should a phone ever make the line scroll, and one that
+   does not simply takes the plain centre. */
+.leaflet-popup-content p.hl { justify-content: center; justify-content: safe center; }
 .leaflet-popup-content .fctrack { width: .98rem; height: 2.3rem; }
-.leaflet-popup-content .fcbars { gap: .15rem; }
-#card .fcbars .fctrack { width: 1.5rem; height: 3.1rem; }  /* a little larger in the card */
-#card .fcbars .fbar b, #card .fcbars .obar b { font-size: .64rem; }
-#card .fcbars .fcwd { font-size: .66rem; }
+.leaflet-popup-content .fcbars { gap: .15rem; padding-inline: .3rem; }
+/* v6.0 (Juanjo): THE CARD'S PLOT is a little BIGGER, sits CENTRED, and never scrolls.
+   The ten columns share the card the way the station page's share their box (v4.5):
+   every day takes an equal slice of the room there is and the track fills it up to a
+   sensible width, so the figure can never be wider than the card — and `overflow:
+   visible` says it out loud: this box is not a scroller, and today's hairline, which
+   the old x-scroll clipped, is drawn whole (hence the taller margin above the line). */
+#card p.hl { display: flex; justify-content: center; overflow: visible; margin-top: .75rem; }
+#card .fcbars { display: flex; width: 100%; max-width: 33rem; margin-inline: auto;
+  gap: .16rem; padding-inline: .3rem; }
+#card .fcbars .fcday { flex: 1 1 0; min-width: 0; }
+#card .fcbars .fctrack { width: 100%; max-width: 2.1rem; height: 3.8rem; }
+#card .fcbars .fbar, #card .fcbars .obar { max-height: calc(100% - .86rem); }
+#card .fcbars .fbar b, #card .fcbars .obar b { font-size: .66rem; }
+#card .fcbars .fcwd { font-size: .64rem; padding-inline: 0; }
 /* The quantity lines (req. 3, v2.3): each line is a number cell and a words cell.  The
    number is right-aligned inside a box as wide as the widest number of that place
    (`--qw`, set by detailLines in `ch` = tabular digits), so the lines line up **by their
@@ -310,16 +342,37 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 #place .stmeta > a { margin-left: auto; }
 #place .stmeta a { color: #1565c0; text-decoration: none; white-space: nowrap; }
 #place .stmeta a:hover { text-decoration: underline; }
-#place .q { font-size: .92rem; margin-top: .5rem; }   /* the two hydro-year lines */
-/* 9th prompt: those lines are the last thing before the box, so they need room to
-   breathe on both sides — glued to the head line above, or to the border below. */
-#place #stacc { margin-bottom: .85rem; }
+/* v6.1 (Juanjo): the words and the picture, ONE LOOK — the four litres lines on the
+   LEFT, the ten-day series to their RIGHT.  Below 46 rem there is no row to share, so
+   the grid falls back to one column and the order is exactly what a phone should do:
+   title, words, picture.  (#stacc was built inside #place, right under the head; it
+   now leads this row, which is the same reading order with the bars beside it.) */
+#sttop { display: grid; gap: .3rem 1.6rem; grid-template-columns: minmax(0, 1fr);
+  align-items: center; }
+#stacc .q { font-size: .92rem; margin-top: .1rem; }        /* the five-day and hydro-year lines */
+#sttop #stacc { margin-bottom: .85rem; }
+@media (min-width: 46rem) {
+  #sttop { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+  #sttop #stacc { margin-bottom: 0; }
+}
 #place .meta { display: flex; justify-content: space-between; align-items: baseline;
   gap: .2rem .7rem; flex-wrap: wrap; margin: .4rem 0 .1rem; font-size: .8rem; color: #666; }
 #place .meta a { color: #1565c0; text-decoration: none; white-space: nowrap; }
 #place .meta a:hover { text-decoration: underline; }
 
 #stseries-wrap h2, #sttable-wrap h2 { font-size: .92rem; color: #555; margin: .1rem 0 .5rem; }
+/* v6.0 (Juanjo): «Más detalles» opens on a FOLD, shut by default — the bars answer
+   "how much", the twenty-one columns are for whoever asks for them, and the map no
+   longer sits behind a wall of numbers.  Native <details>, so the marker is the same
+   triangle the province list wears and no script is involved. */
+#sttable-wrap details > summary { cursor: pointer; list-style: none; display: flex;
+  align-items: baseline; gap: .4rem; margin: .1rem 0 .5rem; }
+#sttable-wrap details > summary::-webkit-details-marker { display: none; }
+#sttable-wrap details > summary::before { content: "▸"; color: #999; flex: none; font-size: .75rem; }
+#sttable-wrap details[open] > summary::before { content: "▾"; }
+#sttable-wrap details > summary h2 { margin: 0; }        /* the fold owns its own air */
+#sttable-wrap details > summary:hover h2 { color: #1a1a1a; }
+#sttable-wrap details > summary:focus-visible { outline: 1px dotted #999; outline-offset: 2px; }
 #stseries-wrap .fctrack { width: 2.05rem; height: 3.4rem; } /* the grown-up series */
 #stseries-wrap .fbar b, #stseries-wrap .obar b { font-size: .62rem; }
 #stseries-wrap .fcwd { font-size: .62rem; }

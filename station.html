@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v= is the cache-buster: bump it here (all three pages) whenever the
        CSS, JS or i18n.json changes — see js/plot.js. -->
-  <link rel="stylesheet" href="css/style.css?v=5.9">
+  <link rel="stylesheet" href="css/style.css?v=6.1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
 </head>
 <body class="station-page">
@@ -29,14 +29,29 @@
   <main>
     <section id="place"><p class="hint">…</p></section>
 
-    <section id="stseries-wrap">
-      <h2 data-i18n="series_title">Lluvia observada y prevista</h2>
-      <div id="stseries"></div>
+    <!-- v6.1 (Juanjo): the words and the picture, side by side — the two hydrological
+         lines and the five-day totals on the LEFT, the ten-day series to their RIGHT,
+         so the place is read in one look instead of a head, a pile of litres and a
+         box you have to scroll to.  One column and the same order on a phone:
+         title, words, picture.  (#stacc used to be built inside #place.) -->
+    <section id="sttop">
+      <div id="stacc"></div>
+      <div id="stseries-wrap">
+        <h2 data-i18n="series_title">Lluvia observada y prevista</h2>
+        <div id="stseries"></div>
+      </div>
     </section>
 
     <section id="sttable-wrap">
-      <h2 data-i18n="table_title">Más detalles</h2>
-      <div id="sttable"></div>
+      <!-- v6.0 (Juanjo): «Más detalles» is a FOLD, closed until asked for.  The bars
+           above answer "how much"; twenty-one columns of numbers are the story for
+           whoever wants them, and the map should not sit below a wall of them.
+           Native <details>/<summary>: no script, and keyboard and screen readers get
+           the disclosure for free.  The triangle is the province list's own. -->
+      <details id="sttable-fold">
+        <summary><h2 data-i18n="table_title">Más detalles</h2></summary>
+        <div id="sttable"></div>
+      </details>
     </section>
 
     <div id="stmap" role="img" aria-label="map"></div>
@@ -45,7 +60,7 @@
   <footer><p id="foot">…</p></footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/plot.js?v=5.9"></script>
-  <script src="js/station.js?v=5.9"></script>
+  <script src="js/plot.js?v=6.1"></script>
+  <script src="js/station.js?v=6.1"></script>
 </body>
 </html>

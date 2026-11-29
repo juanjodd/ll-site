@@ -157,17 +157,22 @@ function detailLines(st, balloon = false) {
   /* ES reads "28,8 litros previstos en 5 días" (v2.3): the number is a forecast, and
      Juanjo asked that the word say so.  v3.7: the balloon's series shows the five live
      days only; v5.2: Juanjo asked for the memory too — the balloon now carries the
-     whole 5+5 like the card, unnumbered past bars whispering through their titles. */
-  return `<p class=hl>${barsHtml(st, !balloon)}</p><div class=q style="--qw:${qw}ch">` +
+     whole 5+5 like the card, unnumbered past bars whispering through their titles.
+     v6.1 (Juanjo): the CARD is read title → words → picture, so the words come first
+     and the plot sits to their RIGHT on a wide screen (above them on a phone: the CSS
+     lays the two out, never this function).  The BALLOON keeps picture-then-words. */
+  const bars = `<p class=hl>${barsHtml(st, !balloon, balloon)}</p>`;
+  const q = `<div class=q style="--qw:${qw}ch">` +
     row(f5, t("in_days", n), " tot") +
+    row(o5, t("in_days_past", histDates().length)) +
     /* v5.2: the same reckoning BACKWARDS — what the gauges closed in the five
        remembered days, right under the promise about the five ahead */
-    row(o5, t("in_days_past", histDates().length)) +
     /* v5.2: the balloon answers only "how much, ahead / behind" — the two
        hydrological-year lines stay in the card and the page per place */
     (balloon ? "" :
     row(st.acc, t("since_1_oct")) +
     (hasP ? row(st.accP, t("between_dates", t("oct1"), lastYear)) : "")) + `</div>`;
+  return balloon ? bars + q : q + bars;
 }
 
 function popupHtml(st) {

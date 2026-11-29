@@ -145,12 +145,16 @@ function fcDates() {
   }
   return out;
 }
-/* Weekday initial of an ISO date — index = getDay() (0 = Sunday), so the letters
-   start wherever "today" happens to fall: L M M J V S D in Spanish. */
-const dayInitial = (iso) => {
+/* Weekday label of an ISO date, under a bar: THREE letters — «Sáb», «Mar» (v6.0,
+   Juanjo: one letter asked the reader to guess).  Index = getDay() (0 = Sunday), so
+   the letters start wherever "today" happens to fall.  Spelled out in i18n rather than
+   left to Intl: engines disagree about the short weekday ("Sat.", "sáb.", "Sb"), and
+   this is the one word the picture says out loud. */
+const dayShort = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
-  const set = I18N[LANG].day_initials;
-  return (Array.isArray(set) && set.length === 7 ? set : ["D", "L", "M", "M", "J", "V", "S"])[new Date(y, m - 1, d).getDay()];
+  const set = I18N[LANG].day_shorts;
+  return (Array.isArray(set) && set.length === 7
+    ? set : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[new Date(y, m - 1, d).getDay()];
 };
 const isToday = (iso) => iso === isoOf(new Date());
 
@@ -229,7 +233,11 @@ function seriesCols(st) {
   return cols;
 }
 
-function barsHtml(st, big = false) {
+function barsHtml(st, big = false, tiny = false) {
+  /* v6.1 (Juanjo): BALLOON, LAST WORD — the popup kept the one-letter week (L M M J V):
+     ten columns in a 360 px balloon cannot say three letters each and stay the size
+     of a balloon.  The card and the page per place — the two plots with room — speak
+     the full three.  `tiny` is exactly "this is a balloon". */
   const cols = seriesCols(st);   // v5.2: the balloon too — five remembered, five ahead
   if (!cols.length) return `<p class=hl>${t("fc_none")}</p>`;
   /* A paired bar is a THIN bar: its number never fits inside, so numbered bars carry
@@ -247,7 +255,10 @@ function barsHtml(st, big = false) {
       ? `${when} · ${t("k_fc")} ${c.fc == null ? DASH : num(c.fc)}`
       : `${when} · ${t("k_obs")} ${c.obs == null ? DASH : num(c.obs)}` +
         (ADV ? ` · ${t("k_fc00")} ${c.fc == null ? DASH : num(c.fc)}` : "");
-    const lab = dayInitial(c.date);   // 8th prompt: initials only, same as inicio — even big
+    /* v6.0: three letters of the weekday on the two plots that have the room; v6.1:
+       the balloon folds them back to their initial — the first letter of the same
+       word, so L M M J V never disagrees with Lun Mar Mié Jue Vie. */
+    const lab = tiny ? dayShort(c.date).charAt(0) : dayShort(c.date);
     /* v5.1: in BASIC a remembered day is JUST the black bar — no morning word to
        compare it against (that is what the balloon has always shown for the live
        days; here the same restraint speaks for the past).  ADVANCED brings the
@@ -265,18 +276,20 @@ function barsHtml(st, big = false) {
   return `<span class=fcbars>${html}</span>`;
 }
 
-/* The table of a place (station page, v3.6; v5.1 speaks both depths).
-   ADVANCED — the verification picture: rows from today backwards as far as the
-   measured ledger reaches, and per row the measured day beside EVERY archived cycle
-   whose whole days fully included that valid date — the 00, 06, 12 and 18 UTC runs
-   of each of the four days before, plus the day's own 00z.  (A late run's partial
+/* The table of a place (station page, v3.6; v5.1 speaks both depths, v6.0 folds it).
+   Both depths answer the same WINDOW — the days ahead, then today, then the memory —
+   so the two lists have the same number of rows and only the columns differ.
+   ADVANCED — the verification picture: per row the measured day beside EVERY archived
+   cycle whose whole days fully included that valid date — the 00, 06, 12 and 18 UTC
+   runs of each of the four days before, plus the day's own 00z.  (A late run's partial
    day 0 never enters the archive, so a column here is always a promise about a WHOLE
    day.)  Days older than the five keep only what the build still ships in full (the
-   measurement and the stable own-day 00z) — the rest draw "–".
+   measurement and the stable own-day 00z) — the rest draw "–".  A day that has not
+   closed yet has nothing to verify: only the live run's column is filled.
    BASIC — no comparison: ONE number per day.  Today and the next four carry the word
    of the LATEST run (the balloon's numbers, read straight from data.json); the closed
-   days carry what fell, as far back as the ledger remembers.  Two columns, no sideways
-   scroll: on a phone it reads like the list of days it is.
+   days carry what fell, as far back as the ledger remembers.  Three narrow columns, no
+   sideways scroll: on a phone it reads like the list of days it is.
    It reads table.json, not the balloon's slimmer t-rows; null = that cycle is not
    archived — a downtime the backfill could not mend yet — drawn "-", never a zero. */
 function tableHtml(T, n, st) {
@@ -315,19 +328,44 @@ function tableHtml(T, n, st) {
      reads 18z 12z 06z 00z, newest hour first.  The own-day 06/12/18z numbers are
      BUILT across cycles by the backfill (each 6-hour piece from the freshest run
      that can speak for it); nothing is reordered here, index k is cell k. */
+  const HOURS = "<th>18z</th><th>12z</th><th>06z</th><th>00z</th>";
+  const group = (label) => `<th colspan=4>${label}</th>`;
+  const NB = 21;                       // what fell, then five groups of four cycles
+  /* v6.0: the same window as the basic list, so the two depths have the same number
+     of rows.  A day that has not closed has ONE number: the live run's.  That run was
+     issued some days BEFORE the day it forecasts, so the figure is seated in THAT
+     group and hour column (meta.cycle_utc says which) and the columns of cycles that
+     have not happened yet read "–".  Nothing is invented: it is the very number the
+     bars and the card print, in the column its own issue date belongs to. */
+  const live = (st && fcDays(st)) || [], fdates = fcDates();
+  const cyc = ((DATA.models || {})[MODEL_ACTIVE] || {}).cycle_utc || "";
+  const liveCol = (d) => {
+    const back = Math.round((Date.parse(d + "T00:00Z") -
+      Date.parse(cyc.slice(0, 10) + "T00:00Z")) / 864e5);
+    const pos = [18, 12, 6, 0].indexOf(+cyc.slice(11, 13));
+    return back >= 0 && back <= 4 && pos >= 0 ? 1 + back * 4 + pos : -1;
+  };
+  const tr = (d, r, marked = -1) => `<tr><th scope=row>${fmtDayWd(d)}</th>` +
+    r.map((v, k) => `<td class="${k === 0 ? "obs" : "fcv"}${zCls(v)}"` +
+      (k === marked ? ` title="${t("k_fc")} · ${t("fc_last")}"` : "") +
+      `>${v == null ? DASH : num(v)}</td>`).join("") + "</tr>";
   const body = [];
+  /* the days ahead first, newest promise on top of the pile, exactly as BASIC does */
+  for (let k = Math.min(fdates.length, live.length) - 1; k >= 1; k--) {
+    const r = Array(NB).fill(null), j = liveCol(fdates[k]);
+    if (j >= 0) r[j] = live[k];
+    body.push(tr(fdates[k], r, j));
+  }
   for (let i = vd.length - 1; i >= 0; i--) {
     const r0 = rows[i] || [];
     /* the extended memory rows arrive THIN (measured + own-day 00z only): seat the
        00z in its own group's last column and let the cycle columns it never had
-       read "–" — truthfully: those runs are not in the file. */
-    const r = r0.length === 2 ? [r0[0], null, null, null, r0[1]] : r0;
-    body.push(`<tr><th scope=row>${fmtDayWd(vd[i])}</th>` +
-      r.map((v, k) => `<td class="${k === 0 ? "obs" : "fcv"}${zCls(v)}">${v == null ? DASH : num(v)}</td>`)
-          .join("") + "</tr>");
+       read "–" — truthfully: those runs are not in the file.  v6.0: the seat pads the
+       row out to all NB cells; five cells in a twenty-two column table made every
+       long-memory day ragged. */
+    body.push(tr(vd[i], r0.length === 2
+      ? [r0[0], null, null, null, r0[1], ...Array(NB - 5).fill(null)] : r0));
   }
-  const HOURS = "<th>18z</th><th>12z</th><th>06z</th><th>00z</th>";
-  const group = (label) => `<th colspan=4>${label}</th>`;
   const head = `<tr><th scope=col rowspan=2>${t("th_day")}</th>` +
     `<th scope=col rowspan=2>${t("th_obs")}</th>` +
     group(t("th_day0")) +

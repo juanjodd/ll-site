@@ -23,15 +23,19 @@ function renderPlace() {
   const where = whereLine(st);
   const link = st.url
     ? `<a href="${st.url}" target=_blank rel="noopener" class=hidro>${t("station_link")}</a>` : "";
-  /* 9th prompt (correction to the 8th): the two hydrological-year accumulations sit
-     ABOVE the box — the page reads name, where, litros, and only then the picture. */
+  /* 9th prompt (correction to the 8th): the accumulations sit in front of the picture
+     — the page reads name, litros, and only then the bars.  v6.1: on a wide screen the
+     two share one row, the words on the left, the series to their right. */
   $("#place").innerHTML = `
     <div class=sthead>
       <h2 style="border-color:${fcColor(rainSum(st))}">${st.name}</h2>
       <p class=stmeta><span class=stwhere>${where}${link}</span>
         <a href="index.html">← ${t("home_link")}</a></p>
-    </div>
-    <div id=stacc>${accRows(st)}</div>`;
+    </div>`;
+  /* v6.1 (Juanjo): the litres lines live OUTSIDE the head now, in the row the picture
+     shares (#sttop in station.html): title, then the words, then the bars — side by
+     side from 46 rem up, one above the other on a phone, in that order either way. */
+  $("#stacc").innerHTML = accRows(st);
   /* 8th prompt: the hint says exactly what black and blue are — observed at THIS
      place's SAIH network (linked), forecast by the CEPPM's model (linked). */
   const NET = { hidrosur: ["net_hidrosur", "https://www.redhidrosurmedioambiente.es/saih/"],
@@ -84,6 +88,9 @@ async function bootStation() {
   if (!ST) {
     $("#place").innerHTML = `<h2>${t("not_found")}</h2>
       <p class=hint><a href="index.html">← ${t("home_link")}</a></p>`;
+    /* v6.1: the whole words-and-picture row goes with it — an empty «Lluvia observada
+       y prevista» heading over nothing is not an answer */
+    $("#sttop").hidden = true;
     $("#stseries").innerHTML = $("#sttable").innerHTML = "";
     const el = $("#stmap");
     if (el) el.remove();
