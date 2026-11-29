@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v= is the cache-buster: bump it here (all three pages) whenever the
        CSS, JS or i18n.json changes — see js/plot.js. -->
-  <link rel="stylesheet" href="css/style.css?v=6.1">
+  <link rel="stylesheet" href="css/style.css?v=6.4">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
 </head>
 <body class="station-page">
@@ -37,9 +37,15 @@
     <section id="sttop">
       <div id="stacc"></div>
       <div id="stseries-wrap">
-        <h2 data-i18n="series_title">Lluvia observada y prevista</h2>
         <div id="stseries"></div>
       </div>
+    </section>
+
+    <!-- v6.2 (Juanjo): the small print that says what black and blue are does not belong
+         to the column the picture lives in — it runs the WHOLE page width, between the
+         picture and the fold, where there is room for a sentence. -->
+    <section id="sthint-wrap">
+      <p class="hint pairh" id="sthint"></p>
     </section>
 
     <section id="sttable-wrap">
@@ -60,7 +66,7 @@
   <footer><p id="foot">…</p></footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/plot.js?v=6.1"></script>
-  <script src="js/station.js?v=6.1"></script>
+  <script src="js/plot.js?v=6.4"></script>
+  <script src="js/station.js?v=6.4"></script>
 </body>
 </html>

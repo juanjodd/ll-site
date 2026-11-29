@@ -273,7 +273,14 @@ function barsHtml(st, big = false, tiny = false) {
       `${c.live || ADV ? cell(c.fc, "fc", big || c.live) : ""}</span>` +
       `<span class=fcwd>${lab}</span></span>`;
   }).join("");
-  return `<span class=fcbars>${html}</span>`;
+  /* v6.2 (Juanjo): the picture says ONCE what its height is measured in, at the top of
+     the axis the way a vertical axis keeps its unit.  Not in the BALLOON: it is a bubble
+     with no room to spare, and its two lines of litres sit right under the bars.
+     v6.3: it has moved INSIDE the bars box and is positioned there — see .ulit.  Written
+     at the head of the line it cost the row some 30 pixels, which on a phone hid the last
+     day; hanging it in a reserve band above the bars it costs no width at all, and it can
+     sit where it belongs: against the vertical rule that marks today. */
+  return `<span class=fcbars>${!tiny ? `<span class=ulit>${t("litres")}</span>` : ""}${html}</span>`;
 }
 
 /* The table of a place (station page, v3.6; v5.1 speaks both depths, v6.0 folds it).

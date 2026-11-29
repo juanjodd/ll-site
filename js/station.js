@@ -44,8 +44,11 @@ function renderPlace() {
   const netlink = `<a href="${net[1]}" target=_blank rel=noopener>${t(net[0])}</a>`;
   const ceppmlink = `<a href="https://www.ecmwf.int/${LANG === "es" ? "es/" : ""}" ` +
     `target=_blank rel=noopener>${t("ceppm")}</a>`;
-  $("#stseries").innerHTML = `<p class=hl>${barsHtml(st, true)}</p>
-    <p class="hint pairh">${t("pair_hint", netlink, ceppmlink)}</p>`;
+  $("#stseries").innerHTML = `<p class=hl>${barsHtml(st, true)}</p>`;
+  /* v6.2 (Juanjo): the small print is written OUTSIDE the column now, in its own
+     full-width section between the picture and the fold — a sentence does not fit in a
+     column that is barely wider than its ten bars. */
+  $("#sthint").innerHTML = t("pair_hint", netlink, ceppmlink);
   const table = tableHtml(TBL, st.n, st);
   $("#sttable").innerHTML = table
     ? table + `<p class=hint>${t(ADV ? "table_note" : "table_note_basic")}</p>`
@@ -89,8 +92,11 @@ async function bootStation() {
     $("#place").innerHTML = `<h2>${t("not_found")}</h2>
       <p class=hint><a href="index.html">← ${t("home_link")}</a></p>`;
     /* v6.1: the whole words-and-picture row goes with it — an empty «Lluvia observada
-       y prevista» heading over nothing is not an answer */
+       y prevista» heading over nothing is not an answer.  v6.2: nor does the small print
+       about black and blue survive its subject (it now sits in its own section). */
     $("#sttop").hidden = true;
+    $("#sthint-wrap").hidden = true;
+    $("#sthint").innerHTML = "";
     $("#stseries").innerHTML = $("#sttable").innerHTML = "";
     const el = $("#stmap");
     if (el) el.remove();

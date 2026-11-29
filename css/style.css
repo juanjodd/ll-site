@@ -181,7 +181,7 @@ footer p { font-size: .75rem; color: #555; }
    hairline just left of today's column splits memory from forecast.  Heights are
    logarithmic (barFrac in plot.js) and ONE scale fits black and blue together, so a
    tall black over a short blue really means the gauges beat the morning's word. */
-.fcbars { display: inline-flex; align-items: flex-end; gap: .2rem; }
+.fcbars { display: inline-flex; align-items: flex-end; gap: .2rem; position: relative; }
 .fcbars .fcday { display: flex; flex-direction: column; align-items: center; position: relative; }
 .fcbars .fctrack { position: relative; width: 1.14rem; height: 2.5rem; flex: none; }
 /* the pair: observation LEFT, forecast RIGHT, each under half the track */
@@ -213,6 +213,19 @@ footer p { font-size: .75rem; color: #555; }
 .fcday.now .fcwd { color: #08519c; font-weight: 700; }      /* today's column */
 .fcday.now::before { content: ""; position: absolute; left: -.12rem; top: -.55rem;
   bottom: 0; width: 1px; background: #0f172a; opacity: .5; }
+/* v6.2 (Juanjo): the unit the bars are measured in, said ONCE, where a vertical axis
+   keeps its unit.  Only the two pictures with room are given it: barsHtml writes it for
+   the card and the page per place, and withholds it from the balloon, whose litres are
+   already written under the bars.  Grey and small: it labels the axis, it does not
+   shout with the numbers.
+   v6.3: it hangs in a BAND above the bars, at the hairline that marks today — the word
+   belongs to that line, and it keeps the row's whole width for the ten days.  Absolute,
+   `right: 50%` is the hairline (the rule is drawn at the left edge of today's column,
+   which is the middle of a five-and-five series); the room it needs is the padding-top
+   below, so a 100 % bar still ends under the word, never behind it. */
+.ulit { position: absolute; top: .1rem; right: 50%; padding-right: .32rem; font-size: .58rem;
+  font-weight: 500; color: #777; line-height: 1; white-space: nowrap; }
+#card .fcbars, #stseries-wrap .fcbars { padding-top: 1.05rem; }   /* the band it sits in */
 /* v5.2: THE BALLOON NOW WEARS THE LINE TOO — it carries the five remembered days
    beside the five live ones, so the turn from memory to forecast happens inside it
    like anywhere else.  (It used to hold the live days only, where the rule at its
@@ -251,7 +264,10 @@ footer p { font-size: .75rem; color: #555; }
 #card .fcbars { display: flex; width: 100%; max-width: 33rem; margin-inline: auto;
   gap: .16rem; padding-inline: .3rem; }
 #card .fcbars .fcday { flex: 1 1 0; min-width: 0; }
-#card .fcbars .fctrack { width: 100%; max-width: 2.1rem; height: 3.8rem; }
+/* v6.4 (Juanjo): higher AND wider — and this is the card only.  The BALLOON keeps its
+   .98 × 2.3 rem columns (its own rule above): it lives inside a 360 px bubble, its labels
+   are one letter, and it has two lines of litres under the bars.  It never asked. */
+#card .fcbars .fctrack { width: 100%; max-width: 2.5rem; height: 5.1rem; }
 #card .fcbars .fbar, #card .fcbars .obar { max-height: calc(100% - .86rem); }
 #card .fcbars .fbar b, #card .fcbars .obar b { font-size: .66rem; }
 #card .fcbars .fcwd { font-size: .64rem; padding-inline: 0; }
@@ -343,16 +359,21 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 #place .stmeta a { color: #1565c0; text-decoration: none; white-space: nowrap; }
 #place .stmeta a:hover { text-decoration: underline; }
 /* v6.1 (Juanjo): the words and the picture, ONE LOOK — the four litres lines on the
-   LEFT, the ten-day series to their RIGHT.  Below 46 rem there is no row to share, so
+   LEFT, the ten-day series to their RIGHT.  Below 60 rem there is no row to share, so
    the grid falls back to one column and the order is exactly what a phone should do:
    title, words, picture.  (#stacc was built inside #place, right under the head; it
-   now leads this row, which is the same reading order with the bars beside it.) */
+   now leads this row, which is the same reading order with the bars beside it.)
+   v6.2: the picture is the SMALLER partner — the litres lines are the sentence the
+   visitor comes to read, and a series that stretched to every remaining pixel broke them
+   into five short lines.  v6.4: and the row begins at 60 rem, which is where those lines
+   demonstrably keep their shape beside a 22 rem picture; between 58 and 60 the page stays
+   stacked and the plot has the width to itself.  Sizes below, after v4.5. */
 #sttop { display: grid; gap: .3rem 1.6rem; grid-template-columns: minmax(0, 1fr);
   align-items: center; }
 #stacc .q { font-size: .92rem; margin-top: .1rem; }        /* the five-day and hydro-year lines */
 #sttop #stacc { margin-bottom: .85rem; }
-@media (min-width: 46rem) {
-  #sttop { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+@media (min-width: 60rem) {
+  #sttop { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); }
   #sttop #stacc { margin-bottom: 0; }
 }
 #place .meta { display: flex; justify-content: space-between; align-items: baseline;
@@ -360,7 +381,15 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 #place .meta a { color: #1565c0; text-decoration: none; white-space: nowrap; }
 #place .meta a:hover { text-decoration: underline; }
 
-#stseries-wrap h2, #sttable-wrap h2 { font-size: .92rem; color: #555; margin: .1rem 0 .5rem; }
+/* v6.3 (Juanjo): the series has no heading — the axis says «litros» and the small print
+   under it says what black and blue are, which is the whole story of the picture.  Only
+   the fold's title is left to style. */
+/* v6.4 (Juanjo): the fold gets AIR.  The small print about black and blue ended one line
+   and «Más detalles» began the next, so the two read as a single block of instructions.
+   A section's worth of space above it says: that was the picture, this is the invitation
+   — and the map is still further down. */
+#sttable-wrap { margin-top: 1.5rem; }
+#sttable-wrap h2 { font-size: .92rem; color: #555; margin: .1rem 0 .5rem; }
 /* v6.0 (Juanjo): «Más detalles» opens on a FOLD, shut by default — the bars answer
    "how much", the twenty-one columns are for whoever asks for them, and the map no
    longer sits behind a wall of numbers.  Native <details>, so the marker is the same
@@ -373,7 +402,7 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 #sttable-wrap details > summary h2 { margin: 0; }        /* the fold owns its own air */
 #sttable-wrap details > summary:hover h2 { color: #1a1a1a; }
 #sttable-wrap details > summary:focus-visible { outline: 1px dotted #999; outline-offset: 2px; }
-#stseries-wrap .fctrack { width: 2.05rem; height: 3.4rem; } /* the grown-up series */
+#stseries-wrap .fctrack { width: 2.05rem; height: 4.5rem; } /* the grown-up series, on a phone */
 #stseries-wrap .fbar b, #stseries-wrap .obar b { font-size: .62rem; }
 #stseries-wrap .fcwd { font-size: .62rem; }
 #stseries-wrap .fdash { font-size: .9rem; }
@@ -386,11 +415,36 @@ body.pop-open { overflow: hidden; }        /* the page waits; nothing slides asi
 @media (min-width: 30rem) {
   #stseries-wrap .fcbars { display: flex; width: 100%; max-width: 52rem;
     margin-inline: auto; }
-  #stseries-wrap .fcbars .fcday { flex: 1 1 0; }
-  #stseries-wrap .fctrack { width: 100%; max-width: 4.5rem; height: 4.6rem; }
+  #stseries-wrap .fcbars .fcday { flex: 1 1 0; min-width: 0; }
+  #stseries-wrap .fctrack { width: 100%; max-width: 5rem; height: 5.4rem; }
   #stseries-wrap .fbar b, #stseries-wrap .obar b { font-size: .72rem; }
   #stseries-wrap .fcwd { font-size: .72rem; }
 }
+/* v6.2 (Juanjo): WHERE THE PAGE SHARES THE ROW, THE PICTURE IS THE SMALLER PARTNER: the
+   ten columns keep three letters and every number, but the box is capped at 22 rem so the
+   litres lines on the left read as sentences, not as five short broken staves.
+   v6.4 (Juanjo): inside that cap the columns are as wide as they can be and the tracks
+   stand up to 4.9 rem — a figure to read, not a footnote.  Below 60 rem the page stacks,
+   the plot has the width to itself and the v4.5 growth above still rules. */
+@media (min-width: 60rem) {
+  #stseries-wrap .fcbars { max-width: 22rem; }
+  #stseries-wrap .fcbars .fctrack { max-width: 2.05rem; height: 4.9rem; }
+  #stseries-wrap .fcbars .fbar b, #stseries-wrap .fcbars .obar b { font-size: .64rem; }
+  #stseries-wrap .fcbars .fcwd { font-size: .62rem; }
+}
+/* v6.4 (Juanjo): higher, and the phone pays ONLY with air.  Its ten columns keep the
+   2.05 rem they have always had, because that is what fits all ten inside 390 px — the
+   morning I gave them 2.2 rem, the last day slid out of sight.  So the box's own padding
+   and the gaps between the days tighten instead, which is more than the height needs and
+   costs no day.  This block is the LAST word over the series on purpose: the fixed phone
+   sizes above share its specificity, and in CSS the later rule wins. */
+@media (max-width: 29.99rem) {
+  #stseries-wrap .fcbars { padding-inline: .3rem; gap: .14rem; }
+}
+/* v6.2 (Juanjo): the small print about black and blue is no longer squeezed into the
+   column the picture owns — it runs the whole page, above the fold. */
+#sthint-wrap { margin-top: .35rem; }
+#sthint-wrap .hint { margin: .3rem 0; }
 /* v3.6: the table is WIDE now (one column per cycle that fully covered the day:
    up to seventeen forecast columns) — it earns its own horizontal scroll on a
    phone instead of squeezing numbers into unreadable slivers. */
