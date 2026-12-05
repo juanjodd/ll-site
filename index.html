@@ -6,10 +6,11 @@
   <title>lloverllover</title>
   <meta name="description" content="Lluvia observada y prevista a 5 días en las estaciones del sur de España">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <!-- ?v= is the cache-buster: bump it here (both files, and about.html) whenever the
+  <!-- ?v= is the cache-buster: bump it on EVERY page — the map, the page per place, about
+       and the two dot-pages — whenever the
        CSS, JS or i18n.json changes, or a returning visitor keeps serving the old site
        from the browser cache.  app.js reads this version back off its own tag. -->
-  <link rel="stylesheet" href="css/style.css?v=6.6">
+  <link rel="stylesheet" href="css/style.css?v=6.7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
 </head>
 <body>
@@ -20,7 +21,7 @@
   <header>
     <h1>llover<span>llover</span></h1>
     <!-- top-right, before the language toggle; results (#qhits) float below so opening them
-         never reflows the header, and their z-index outranks every map bubble. -->
+         never reflows the header.  headerGap() keeps the video popup under this line. -->
     <form id="qform" role="search" autocomplete="off">
       <!-- v3.1: the field says just "Buscar" (Juanjo).  What it searches is still said
            out loud to a screen reader by aria-label, and shown once you start typing. -->
@@ -45,12 +46,11 @@
 
   <main>
     <!-- The embed is in the HTML so it appears with no JavaScript at all.  app.js
-         lifts this block into the COMILLAS DOT'S bubble on the map — ONCE A DAY, the
-         first time this browser opens the page (localStorage.llo_intro_day holds the
-         date it last popped); closing the bubble takes the video out of the page again
-         and returns the map to the region view, and the dot stays clickable all day —
-         the gate hides the interruption, not the video.  about.html still carries the
-         same clip inline.  The holder is hidden
+         lifts this block into #intro-pop on load — ONCE A DAY, the first time this
+         browser opens the page (localStorage.llo_intro_day holds the date it last
+         popped); closing the popup takes the video out of the page for good (src
+         cleared, holder hidden), and the clip lives on for the day at the page the pale
+         red dot opens, which about.html also points to.  The holder is hidden
          against the flash of a large inline player before the script runs, and the
          noscript rule below puts it back for browsers without JavaScript.
          It autoplays MUTED in this markup, because that is the only kind of
@@ -74,6 +74,11 @@
       </section>
     </div>
     <noscript><style>#intro-holder { display: block !important; }</style></noscript>
+    <div id="intro-pop" class="pop" hidden>
+      <div class="pop-card" id="intro-slot">
+        <button id="pop-close" class="pop-close" data-i18n-title="close" title="Cerrar">×</button>
+      </div>
+    </div>
 
     <!-- v2.3 order: the place you are looking at FIRST (it is chosen for you on
          arrival: nearest if the browser already knows where you are, otherwise the
@@ -96,7 +101,7 @@
   <footer><p id="foot">…</p></footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/plot.js?v=6.6"></script>
-  <script src="js/app.js?v=6.6"></script>
+  <script src="js/plot.js?v=6.7"></script>
+  <script src="js/app.js?v=6.7"></script>
 </body>
 </html>

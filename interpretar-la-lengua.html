@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- «Interpretar la lengua» (v6.7).  The minute the daily popup plays, on a page of its own.
+     Reached by the pale RED dot on the map (COMILLAS in app.js) and by one line in
+     about.html: no menu, nothing in the directory or the search, no entry in data.json.
+     Dressed like the page per place and like puerto-del-barco.html — the same header, the
+     same head line (name with its colour bar, the where on the left, Volver al mapa on the
+     right), then ONE centred column: the video, the words about it, the map.
+     The words are Juanjo's, moved here VERBATIM from about.html on 2026-12-05, along with
+     the notice about the source: the fragment is linked from YouTube and the images and the
+     voice belong to their rights holders.
+     The player AUTPLAYS MUTED, because that is the only autoplay a browser is guaranteed to
+     allow on a page nobody has touched yet; the line under it says so, and YouTube's own
+     speaker button does the rest.  The clip is the same 60 seconds the popup plays
+     (start=4344, end=4404), looped. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interpretar la lengua — lloverllover</title>
+  <meta name="description" content="El fragmento de la charla «Interpretar la lengua», de Rafael Álvarez «El Brujo», que presenta lloverllover.">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css?v=6.7">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
+</head>
+<body class="station-page">
+  <header class="solo">
+    <h1><a href="index.html">llover<span>llover</span></a></h1>
+    <nav id="lang" aria-label="Language">
+      <button data-lang="es">ES</button><button data-lang="en">EN</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- the same head as every page per place.  The colour of the bar is the colour of the
+         dot that opens this page: pale red, family — not a rain gauge.  The altitude is the
+         terrain height of this point (Open-Meteo, the same estimate the pipeline uses for
+         the places), never a survey mark. -->
+    <section id="place">
+      <div class="sthead">
+        <h2 style="border-color:#dd938d">Interpretar la lengua</h2>
+        <p class="stmeta"><span class="stwhere i18n-es">Comillas, Cantabria · 82 m altitud</span>
+          <span class="stwhere i18n-en" hidden>Comillas, Cantabria · 82 m elevation</span>
+          <a href="index.html" class="i18n-es">← Volver al mapa</a>
+          <a href="index.html" class="i18n-en" hidden>← Back to the map</a></p>
+      </div>
+    </section>
+
+    <div class="famcol">
+      <div class="ratio"><iframe id="talk-video"
+        src="https://www.youtube.com/embed/7plhOz-4UfQ?si=jWvkmPZA4V5KHviT&amp;controls=1&amp;start=4344&amp;end=4404&amp;autoplay=1&amp;mute=1&amp;volume=50&amp;loop=1&amp;playlist=7plhOz-4UfQ&amp;playsinline=1"
+        title="Por qué lloverllover"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <p class="video-alt i18n-es">Suena en silencio: el navegador solo permite el autoplay sin
+        sonido. El altavoz del propio reproductor lo devuelve.</p>
+      <p class="video-alt i18n-en" hidden>It starts in silence: a browser only allows autoplay
+        without sound. The player's own speaker gives it back.</p>
+
+      <p class="famwhy i18n-es">El vídeo que aparece al principio es un fragmento de una charla
+      impartida por el actor Rafael Álvarez «El Brujo» en la Universidad de Comillas. Es una
+      charla muy amena; puedes verla completa
+      <a href="https://www.youtube.com/watch?v=7plhOz-4UfQ" target=_blank rel=noopener>en este
+      enlace</a>. Se muestra únicamente como presentación divertida del sitio web. El fragmento
+      se enlaza desde su fuente original en YouTube; las imágenes y la voz pertenecen a sus
+      titulares.</p>
+      <p class="famwhy i18n-en" hidden>The video that appears at the beginning is a fragment of a
+      talk given by the actor Rafael Álvarez “El Brujo” at the Universidad de Comillas. It is
+      a very entertaining talk; you can watch it in full
+      <a href="https://www.youtube.com/watch?v=7plhOz-4UfQ" target=_blank rel=noopener>at this
+      link</a>. It is shown only as a fun introduction to the website. The fragment is linked
+      from its original source on YouTube; the images and voice belong to their rights
+      holders.</p>
+
+      <div id="stmap" role="img" aria-label="Mapa de la Universidad de Comillas"></div>
+      <p class="famcap i18n-es">El aula magna del Seminario Mayor, donde se dio la charla, en el
+      pueblo de Comillas.</p>
+      <p class="famcap i18n-en" hidden>The aula magna of the Seminario Mayor, where the talk was
+      given, in the village of Comillas.</p>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+    /* The same tiny language toggle the static pages use (shared llo_lang, so the page opens
+       in the language the visitor already reads).  The video and the map are single elements,
+       so their text travels in the ALT table below. */
+    const ALT = {
+      es: { video: "Por qué lloverllover", map: "Mapa de la Universidad de Comillas" },
+      en: { video: "Why lloverllover", map: "Map of the Universidad de Comillas" } };
+    const setLang = (l) => {
+      document.documentElement.lang = l;
+      for (const e of document.querySelectorAll(".i18n-es")) e.hidden = l !== "es";
+      for (const e of document.querySelectorAll(".i18n-en")) e.hidden = l !== "en";
+      for (const b of document.querySelectorAll("#lang button"))
+        b.setAttribute("aria-pressed", String(b.dataset.lang === l));
+      document.getElementById("talk-video").title = ALT[l].video;
+      document.getElementById("stmap").setAttribute("aria-label", ALT[l].map);
+      localStorage.setItem("llo_lang", l);
+    };
+    for (const b of document.querySelectorAll("#lang button"))
+      b.addEventListener("click", () => setLang(b.dataset.lang));
+    setLang(localStorage.getItem("llo_lang") || "es");
+  </script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script>
+    /* Where the talk was given, drawn like the family page draws its place: key-free
+       OpenStreetMap tiles (muted by CSS, like every other map here) and the dot wearing its
+       name.  Pale red — the twin of the pale yellow one: this is not a rain gauge either.
+       Zoomed to 12 rather than 11: the campus is a few buildings, not a village. */
+    const LAT = 43.386394, LON = -4.298865;
+    const mini = L.map("stmap", { scrollWheelZoom: false });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, subdomains: "abc", attribution: "" }).addTo(mini);
+    mini.setView([LAT, LON], 12);
+    L.circleMarker([LAT, LON], {
+      radius: 9, fillColor: "#f6c3bd", fillOpacity: 1,
+      color: "#374151", weight: 2.5 }).addTo(mini)
+      .bindTooltip("Universidad de Comillas", { permanent: true, direction: "top", offset: [0, -8] });
+    /* the box sits under a video whose height is only known when the embed lands, so Leaflet
+       is told to look at its size again then (else it paints a grey strip). */
+    window.addEventListener("load", () => mini.invalidateSize());
+  </script>
+</body>
+</html>
