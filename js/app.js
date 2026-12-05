@@ -1,15 +1,17 @@
 /* lloverllover — app.js  (vanilla JS + Leaflet only; plan.md Phase 7 / reqs 2-9)
    v3.5: everything about numbers, colours and the paired day series lives in plot.js,
    loaded BEFORE this file — the map page adds the legend, the card, the directory,
-   the search, the balloons and the video on top of that one shared language. */
+   the search, the balloons and the video on top of that one shared language.
+   v6.6: the daily clip pops inside a map bubble on the Universidad de Comillas —
+   the dot where the talk was given; the modal overlay it replaces is gone. */
 "use strict";
 
 /* The intro video lives in index.html (official embed markup): it is on the page
    with its src already set, so it shows without waiting for any script.  Which script
-   then moves it into a popup — but only the first time this browser opens the landing
-   page today (INTRO_KEY below). */
+   then moves it into the Comillas bubble — but only the first time this browser opens
+   the landing page today (INTRO_KEY below). */
 
-let map = null, markers = {}, selected = null, barcoMark = null;
+let map = null, markers = {}, selected = null, barcoMark = null, comillasMark = null;
 
 /* 9th prompt: the family's door.  A dot on the map, pale yellow so it is never mistaken
    for a rain gauge, at the Puerto del Barco; it is NOT a station — no rain, no balloon,
@@ -17,6 +19,15 @@ let map = null, markers = {}, selected = null, barcoMark = null;
    else on the site.  Clicking it is the only thing it knows. */
 const DEL_BARCO = { lat: 36.94938852285483, lon: -4.461716802,
                    name: "Puerto del Barco", page: "puerto-del-barco.html" };
+
+/* v6.6 (Juanjo): the Universidad de Comillas, where the intro clip was recorded —
+   "Interpretar la lengua", a conference by Rafael Álvarez «El Brujo» in the aula magna
+   of the Seminario Mayor (Fundación Comillas, February 2012).  Pale RED, the twin of the
+   pale yellow family dot: it is no gauge, carries no rain, and is NOT in data.json or
+   the directory.  It is where the daily video bubble opens (see popIntro), and the only
+   place on this map whose bubble is allowed to move the view — north to the dot when it
+   opens, back to the region when it closes.  Coords: Nominatim, "Universidad de Comillas". */
+const COMILLAS = { lat: 43.386394, lon: -4.298865, name: "Universidad de Comillas" };
 
 /* The static i18n sweep, applyStatic(), lives in plot.js — both pages run it. */
 
@@ -72,14 +83,6 @@ async function selectByLocation() {
 }
 
 /* ---------- rendering ---------- */
-/* The video popup must cover everything EXCEPT the page header, so the
-   "lloverllover" title is never hidden: measure the header and hand it to CSS. */
-function headerGap() {
-  const h = $("header");
-  const px = h ? Math.round(h.getBoundingClientRect().height) : 0;
-  document.documentElement.style.setProperty("--head", (px || 74) + "px");
-}
-
 /* The legend, and the RANGE behind each word (v3.1): hover a chip and a balloon says
    "5 – 20 l previstos en 5 días".  Two rules keep this honest:
    (a) the numbers are read back out of BANDS — the very table fcColor() paints from — so a
@@ -250,20 +253,19 @@ function renderDirectory() {
    right beside the ES|EN toggle (v2.3.2).  It looks through ALL the places - including the
    ones with no forecast rain, which the directory does not list - by name, municipality or
    province, and picking a result selects that place.  The results DROP DOWN over the page
-   (`position:absolute` above the video), so nothing below ever shifts; headerGap() still
-   measures the header because the video popup has to keep it in the clear. */
+   (`position:absolute` above the video), so nothing below ever shifts.  The header
+   needs no measuring any more: the video bubble is Leaflet's, and Leaflet keeps it
+   inside the map. */
 const Q_MAX = 8;
 let qSel = -1;
 
 /* The field is always visible (no button); these two only manage the RESULTS dropdown
    under it, and reset the query.  clearSearch() empties everything; it is what running a
-   pick or pressing Escape does.  headerGap() is re-measured because the dropdown changes
-   the header's height, and the video popup must keep the title in the clear. */
+   pick or pressing Escape does. */
 function clearSearch() {
   $("#qhits").innerHTML = "";
   $("#q").value = "";
   qSel = -1;
-  headerGap();
 }
 
 /* Relevance order: exactly this name, then a name or municipio that starts with it, then
@@ -289,7 +291,7 @@ function renderHits(hits, raw) {
   if (!(raw || "").trim()) { ul.innerHTML = ""; qSel = -1; return hits; }
   if (!hits.length) {
     ul.innerHTML = `<li class=qnone>${t("search_none")}</li>`;
-    headerGap(); return hits;
+    return hits;
   }
   const dot = (mm) => `<span class=dot style="background:${fcColor(mm)}"></span>`;
   ul.innerHTML = hits.map((s, i) => `<li data-n="${s.n}"${i === qSel ? ' aria-selected="true"' : ""}>` +
@@ -298,7 +300,6 @@ function renderHits(hits, raw) {
     `<span class=val>(${num(rainSum(s))} ${t("litre_short")})</span></li>`).join("");
   $$("#qhits li[data-n]").forEach(li =>
     li.addEventListener("click", () => choosePlace(stOf(+li.dataset.n))));
-  headerGap();                       // the results have just made the header taller
   return hits;
 }
 const stOf = (n) => DATA.stations.find(s => s.n === n);
@@ -433,6 +434,42 @@ async function boot() {
     .bindTooltip(DEL_BARCO.name)                          // and it wears its name on hover
     .on("click", () => { location.href = DEL_BARCO.page; });
 
+  /* the Comillas dot (v6.6), pale red, drawn like the family one.  HOME is bounded by
+     the GAUGES only, so this marker changes neither the centre nor the zoom: the region
+     view opens exactly as it did without it.  autoPan stays off because the two moves
+     below are the designed ones — pan north when the bubble opens, home when it closes.
+     The content is ONE persistent element, not a string: popup.update() re-renders
+     string content by wiping the node (innerHTML), which would delete the video block
+     the handler just moved in.  An element is re-appended, children and all. */
+  const comillasSlot = document.createElement("div");
+  comillasSlot.id = "intro-slot";
+  comillasMark = L.circleMarker([COMILLAS.lat, COMILLAS.lon], {
+    radius: 6, fillColor: "#f6c3bd", fillOpacity: 1,
+    color: "#dd938d", weight: 1.2 }).addTo(map)
+    .bindTooltip(COMILLAS.name)
+    .bindPopup(() => comillasSlot,
+      { maxWidth: 400, autoPan: false, className: "comillas" })
+    .on("popupopen", () => {
+      comillasMark.setStyle({ weight: 2.5, color: "#374151", radius: 8 });   // selected
+      map.panTo([COMILLAS.lat, COMILLAS.lon]);            // the view goes to the bubble
+      comillasSlot.appendChild($("#intro"));              // the player moves into the bubble
+      const f = $("#video-frame");                        // a re-open after a close: the src
+      if (f && !f.getAttribute("src") && f.dataset.src)   // was cleared — put it back
+        f.setAttribute("src", f.dataset.src);
+      loadPlayerApi();                                    // volume; never required (fallback)
+      comillasMark.getPopup().update();                   // resize around the player
+    })
+    .on("popupclose", () => {
+      comillasMark.setStyle({ weight: 1.2, color: "#dd938d", radius: 6 });
+      stopClip(comillasSlot);
+      const vid = comillasSlot.querySelector("#intro");   // the bubble is detached already:
+      if (vid) {                                          // the slot, not the document, holds it
+        $("#intro-holder").appendChild(vid);
+        $("#intro-holder").hidden = true;                 /* out of the page, as before */
+      }
+      map.flyToBounds(HOME, { padding: [12, 12] });       // and the map goes home
+    });
+
   map.fitBounds(HOME, { padding: [12, 12] });
 
   /* v2.4: closing a balloon NO LONGER retreats the map to the whole region (the
@@ -468,6 +505,8 @@ async function boot() {
      balloon has always shown the five live days alone — basic by nature); the open
      balloon keeps the same numbers either way, so nothing else needs a redraw. */
   bindAdv(() => renderCard(selected));
+
+  popIntro();                    /* once a day, at most: the Comillas bubble (v6.6) */
 }
 
 /* ---------- the intro video (req. 8, v2.2) ----------
@@ -482,10 +521,14 @@ async function boot() {
    by tracking protection, no JavaScript at all) the plain <iframe> in index.html is
    what plays, exactly as before. */
 const VIDEO_ID = "7plhOz-4UfQ", VIDEO_START = 4344, VIDEO_END = 4404, VOL = 50;
-let yt = null, ytMutedByPolicy = false;
+let yt = null, ytMutedByPolicy = false, ytApiRequested = false;
 
+/* Asked ONCE per page: the API script is a megabyte of YouTube either way, and a
+   bubble the reader re-opens does not need it asked twice. */
 function loadPlayerApi() {
+  if (ytApiRequested) return;
   if (window.YT && window.YT.Player) { buildPlayer(); return; }
+  ytApiRequested = true;
   const prev = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = () => { if (prev) prev(); buildPlayer(); };
   const s = document.createElement("script");
@@ -526,13 +569,13 @@ function restore(p) {
   }, 1400);
 }
 
-/* ---------- the intro video, ONCE A DAY (9th prompt) ----------
+/* ---------- the intro video, ONCE A DAY (9th prompt; in a map bubble since v6.6) ----------
    The clip explains WHY the page exists, so it is worth a visitor's minute the first
    time — and it is an interruption every time after that: it autoplays with sound, it
    pulls a megabyte from YouTube, and it wants a click to be allowed that sound.  So the
-   popup opens the FIRST time the landing page is opened in a day, and not again until
-   tomorrow.  The mark is the local date (`isoOf(new Date())`, the same day arithmetic the
-   day series uses), kept in localStorage.
+   Comillas bubble opens the FIRST time the landing page is opened in a day, and not
+   again until tomorrow.  The mark is the local date (`isoOf(new Date())`, the same day
+   arithmetic the day series uses), kept in localStorage.
 
    A DAY and not a SESSION, deliberately: sessionStorage dies with the tab, so "once a
    session" means the video returns in every new window, every restarted browser and every
@@ -541,58 +584,50 @@ function restore(p) {
    (And not "once ever": a page that remembers a visitor forever is a worse trade than a page
    that shows its introduction on a new month.)
 
-   Two limits, said where they bite:
-     · closing the popup is still FINAL (v2.2: no button brings it back), so a mistimed close
-       waits until tomorrow — but about.html carries the same clip inline, at any hour.  The
-       gate hides the interruption, not the video.
-     · if storage is blocked (private mode, cookies refused) the mark cannot be read, so
-       `introSeenToday()` says "no" and the video behaves as it always did.  A page that
-       cannot remember you should not punish you for it.
+   v6.6 moved it from the page-covering modal to the dot's own bubble: the clip now opens
+   WHERE it was recorded, the map pans north to show it and south again when it closes —
+   and the dot stays on the map for the rest of the day, clickable, so the gate hides the
+   interruption, never the video.  about.html still carries the same clip inline.
+   If storage is blocked (private mode, cookies refused) the mark cannot be read, so
+   `introSeenToday()` says "no" and the bubble behaves as it always did: a page that
+   cannot remember you should not punish you for it.
    The embed markup in index.html and its <noscript> rule are untouched: no JavaScript, no
-   popup, the player simply stays inline. */
+   bubble, the player simply stays inline. */
 const INTRO_KEY = "llo_intro_day";
 const introSeenToday = () => {
   try { return localStorage.getItem(INTRO_KEY) === isoOf(new Date()); }
   catch (e) { return false; }                    // storage refused: show it, as before
 };
 
+/* Stop the clip, honestly: the player object if the API built one, the plain iframe
+   otherwise (clearing the src stops playback AND the tracking request).  SCOPE matters:
+   by the time popupclose fires Leaflet has already detached the bubble, so the frame
+   is looked for inside the slot, not inside the document. */
+function stopClip(scope) {
+  if (yt) { try { yt.stopVideo(); } catch (e) { /* noop */ } }
+  else {
+    const f = (scope || document).querySelector("#video-frame");
+    if (f && f.getAttribute("src")) f.removeAttribute("src");   // stops playback + tracking
+  }
+}
+
 /* The embed sits in index.html, so a browser without JavaScript still shows it (see
-   the noscript rule).  With scripts on, the FIRST thing that happens — once a day — is
-   that the block is lifted into a centred popup: no inline player, no flash.  There is
-   no label line above the player. */
+   the noscript rule).  With scripts on, the FIRST bubble of the day lifts that block
+   into itself: no inline player, no flash.  There is no label line above the player. */
 function popIntro() {
   if (introSeenToday()) return;              /* today's introduction has already been given */
-  const pop = $("#intro-pop"), intro = $("#intro");
-  if (pop.hidden && intro.parentElement.id === "intro-holder") {
-    $("#intro-slot").appendChild(intro);
-    pop.hidden = false;
-    document.body.classList.add("pop-open");     // the page waits behind the player
-    try { localStorage.setItem(INTRO_KEY, isoOf(new Date())); }
-    catch (e) { /* not kept: tomorrow it pops again, and so does today */ }
-    loadPlayerApi();                             // volume control, and autoplay with sound
-  }
+  try { localStorage.setItem(INTRO_KEY, isoOf(new Date())); }
+  catch (e) { /* not kept: tomorrow it pops again, and so does today */ }
+  comillasMark.openPopup();                  // the popupopen handler does the rest
 }
 
 function closeIntro() {
-  const pop = $("#intro-pop");
-  if (pop.hidden) return;
-  if (yt) { try { yt.stopVideo(); } catch (e) { /* noop */ } }
-  else {
-    const f = $("#video-frame");
-    if (f && f.getAttribute("src")) f.removeAttribute("src");   // stops playback + tracking
-  }
-  $("#intro-holder").appendChild($("#intro"));
-  $("#intro-holder").hidden = true;                      /* gone from the page */
-  pop.hidden = true;
-  document.body.classList.remove("pop-open");
+  if (map && comillasMark && comillasMark.getPopup().isOpen()) comillasMark.closePopup();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  headerGap();                 /* the popup leaves the page title in the clear */
-  addEventListener("resize", headerGap);
-  popIntro();                    /* before anything is fetched; it opens once a day, at most */
   boot().catch(e => { console.error(e); $("#card").textContent = "error: " + e; });
-  $("#pop-close").addEventListener("click", closeIntro);
-  $("#intro-pop").addEventListener("click", e => { if (e.target.id === "intro-pop") closeIntro(); });
+  /* Escape belongs to the topmost thing: a legend chip handles its own (v3.2, and it
+     stops the propagation there); if none is open, it closes the intro bubble. */
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeIntro(); });
 });

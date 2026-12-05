@@ -113,9 +113,9 @@ header .sub .hy { flex: none; }
 /* One search for the whole network (req. 9): a box shown directly — no button (v2.3.1) —
    sitting TOP-RIGHT on the title line, just left of ES|EN (v2.3.2).  It finds every place,
    dry ones included (the directory only lists the wet ones).  The results DROP DOWN over
-   the page (`position:absolute` + a z-index above the video popup's 1200), so opening them
-   stretches nothing and moves nothing below; headerGap() still measures the header for the
-   video.  On a phone the field is the elastic part: `min(17rem, 33vw)` is sized so the
+   the page (`position:absolute` + a z-index above everything the map can float — the
+   Leaflet popup pane sits at 700), so opening them stretches nothing and moves nothing
+   below.  On a phone the field is the elastic part: `min(17rem, 33vw)` is sized so the
    title (128 px), the field, ES|EN (81 px) and two 8 px gaps still fit one 375 px line. */
 #qform { position: relative; display: flex; align-items: center; min-width: 0; }
 #q { width: min(17rem, 33vw); min-width: 0; padding: .3rem .5rem; font: inherit;
@@ -296,9 +296,9 @@ footer p { font-size: .75rem; color: #555; }
    card's litres lines — same words, same size, and one place in the file where that is said */
 .leaflet-popup-content .q { font-size: .85rem; }
 
-/* The intro block (req. 8): app.js lifts this element into the popup below on
-   load, and closing the popup takes it out of the page for good — so the inline
-   copy is only ever what a browser with no JavaScript sees (see #intro-holder). */
+/* The intro block (req. 8): app.js lifts this element into the Comillas dot's map
+   bubble once a day (v6.6), and closing the bubble takes it out of the page again.
+   The inline copy is only ever what a browser with no JavaScript sees (#intro-holder). */
 .intro { margin: .6rem .75rem; border: 1px solid #ddd; border-radius: .5rem; padding: .1rem .8rem; }
 .intro iframe { display: block; margin: .6rem auto .2rem; width: 100%; max-width: 720px;
   /* the slash is mandatory: `aspect-ratio: 16 9` is dropped by Firefox, which left
@@ -306,26 +306,13 @@ footer p { font-size: .75rem; color: #555; }
   aspect-ratio: 16 / 9; height: auto; min-height: 0; border: 0; }
 .video-alt { font-size: .75rem; color: #666; margin: .2rem 0 .6rem; }
 
-/* Popup: the same block, centred over the page and as BIG as the screen allows.
-   It must never cover the page title, so it starts BELOW the header: `--head` is
-   the real header height, measured by app.js (headerGap), with a CSS fallback for
-   browsers without scripts.  The card's width is capped by the space left under
-   that header × 16/9, so the player fills the screen without being cropped or
-   letterboxed — portrait or landscape. */
-.pop { position: fixed; inset: var(--head, 4.6rem) 0 0 0; z-index: 1200;
-  display: grid; place-items: center; box-sizing: border-box; padding: .4rem;
-  overflow: auto; background: rgba(22, 26, 30, .62); }
-.pop[hidden] { display: none; }
-body.pop-open { overflow: hidden; }        /* the page waits; nothing slides aside */
-.pop-card { position: relative; background: #fff; border-radius: .6rem;
-  box-sizing: border-box; padding: 1.5rem .5rem .35rem;
-  width: min(calc(100vw - .8rem), calc((100vh - var(--head, 4.6rem) - 4.6rem) * 16 / 9));
-  width: min(calc(100vw - .8rem), calc((100dvh - var(--head, 4.6rem) - 4.6rem) * 16 / 9)); }
-.pop-card .intro { margin: 0; border: 0; padding: 0; border-radius: 0; }
-.pop-card .intro iframe { max-width: 100%; margin-left: 0; }
-.pop-close { position: absolute; top: .1rem; right: .2rem; border: 0; background: none;
-  font-size: 1.5rem; line-height: 1; padding: .35rem .5rem; cursor: pointer; color: #666; }
-.pop-close:hover { color: #1a1a1a; }
+/* The Comillas bubble (v6.6): the same block, sized like a balloon — a minute of
+   introduction does not deserve the whole screen — and Leaflet draws its × itself.
+   The popup is a LEAFLET pane (z 700), so the search dropdown (z 1300) still floats
+   above everything the map can open; no modal layer is left in the page. */
+.comillas .leaflet-popup-content { margin: .5rem .6rem .4rem; }
+.comillas .intro { margin: 0; border: 0; padding: 0; border-radius: 0; }
+.comillas .intro iframe { max-width: 360px; }
 .ratio { position: relative; aspect-ratio: 16 / 9; }
 .ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
