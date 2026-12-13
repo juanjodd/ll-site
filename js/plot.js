@@ -375,7 +375,8 @@ function tableHtml(T, n, st) {
     if (r.length === 2) r = [r[0], null, null, null, r[1], ...Array(NB - 5).fill(null)];
     const j = liveCol(vd[i]);
     if (j >= 0 && r[j] == null && live[k] != null) r = r.map((v, x) => x === j ? live[k] : v);
-    body.push(tr(vd[i], r, j));
+    if (r.every((v) => v == null)) continue;       // v6.7b (Juanjo): no wholly empty row —
+    body.push(tr(vd[i], r, j));                     // beyond the groups a dash is a day not yet born
   }
   for (let i = Math.min(seededFrom - 1, vd.length - 1); i >= 0; i--) {
     const r0 = rows[i] || [];
