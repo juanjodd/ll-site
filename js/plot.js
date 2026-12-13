@@ -330,10 +330,10 @@ function tableHtml(T, n, st) {
     return `<div class=rainwrap><table class="rain simple"><thead>${head}</thead>` +
       `<tbody>${body.join("")}</tbody></table></div>`;
   }
-  /* Cell ORDER is the build's (6th + 7th prompts, six groups since v6.7b — Juanjo
-     wanted the next five days present, and the day-5 runs exist): the day, what
-     fell, then the groups — the day's OWN runs first, then 1…5 days before — and
-     every group reads 18z 12z 06z 00z, newest hour first.  The own-day 06/12/18z numbers are
+  /* Cell ORDER is the build's (6th + 7th prompts; six groups since v6.7c — the
+     5-days-before runs speak about the open rows too): the day, what fell, then the
+     groups — the day's OWN runs first, then 1…5 days before — and every group
+     reads 18z 12z 06z 00z, newest hour first.  The own-day 06/12/18z numbers are
      BUILT across cycles by the backfill (each 6-hour piece from the freshest run
      that can speak for it); nothing is reordered here, index k is cell k. */
   const HOURS = "<th>18z</th><th>12z</th><th>06z</th><th>00z</th>";
