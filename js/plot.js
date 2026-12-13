@@ -302,6 +302,13 @@ function barsHtml(st, big = false, tiny = false) {
 function tableHtml(T, n, st) {
   if (!T || !Array.isArray(T.vd) || !T.rows || !Array.isArray(T.rows[n])) return "";
   const vd = T.vd, rows = T.rows[n];
+  /* v6.7e: since v6.7 the FILE carries rows for the open days, so both depths need to
+     know where the closed memory stops and the open window starts — BASIC lists the
+     days ahead from the LIVE totals, so its memory loop has to stop at today or the
+     open days show up twice; ADVANCED draws them from the ledger itself. */
+  const todayIso = isoOf(new Date());
+  let firstOpen = vd.findIndex((d) => d >= todayIso);
+  if (firstOpen < 0) firstOpen = vd.length;          // a file that ends before today: all memory
   if (!ADV) {
     /* v5.2: THREE columns — the day, what fell, and the day's OWN archived 00z
        (the morning's promise about itself).  Future days have no rain to report:
@@ -310,13 +317,15 @@ function tableHtml(T, n, st) {
     const own00z = (r) => r && (r.length === 2 ? r[1] : r[4]);   // thin row or full row
     const body = [];
     /* the days ahead first (newest promise on top of the pile), then the row of
-       today — whose number IS the live day 0 while the day is open — then memory */
+       today — whose number IS the live day 0 while the day is open — then memory.
+       v6.7e: the memory loop stops at TODAY.  table.json has carried open-day rows since
+       v6.7, and walking the whole file listed days 1…4 a SECOND time as empty rows. */
     for (let k = Math.min(fdates.length, live.length) - 1; k >= 1; k--)
       body.push(`<tr><th scope=row>${fmtDayWd(fdates[k])}</th>` +
         `<td class=obs>${DASH}</td>` +
         `<td class="fcv${zCls(live[k])}" title="${t("k_fc")} · ${t("fc_last")}">` +
         `${live[k] == null ? DASH : num(live[k])}</td></tr>`);
-    for (let i = vd.length - 1; i >= 0; i--) {
+    for (let i = Math.min(firstOpen, vd.length - 1); i >= 0; i--) {
       const r0 = rows[i] || [], v = r0[0], fc = own00z(r0);
       /* today's own 00z may not be archived yet while the day is open — then the
          live day 0 speaks for it; nobody's number is ever invented */
@@ -359,32 +368,35 @@ function tableHtml(T, n, st) {
       (k === marked ? ` title="${t("k_fc")} · ${t("fc_last")}"` : "") +
       `>${v == null ? DASH : num(v)}</td>`).join("") + "</tr>";
   const body = [];
-  /* v6.7 (Juanjo): the open days travel in table.json too — each row carries the
-     6-hour pieces that ALREADY happened (the intraday backfill freezes a segment the
-     moment its hours end) plus the whole-day words of cycles issued 1…4 days before,
-     which exist from their morning.  The old code seated only the newest cycle's one
-     number per future row; now the whole right edge is the ledger's own, and it fills
-     as the clock runs.  Days past the table's last row (live window > our forward
-     window) still travel as before: one live number in its issue column. */
-  const lastT = (vd[vd.length - 1] || "");
-  const q = fdates.indexOf(lastT);                 // the table's last day inside the live window
-  let seededFrom = vd.length;                      // rows below this index were drawn above
-  for (let k = q, i = vd.length - 1; k >= 0 && i >= 0; k--, i--) {
-    if (!isToday(vd[i])) continue;                 // only the days from today onward
-    seededFrom = i;
-    let r = rows[i] || Array(NB).fill(null);
+  /* v6.7 → v6.7e (Juanjo's Pruna report): the open days travel in table.json too — each
+     row carries the 6-hour pieces that ALREADY happened (the intraday backfill freezes a
+     segment the moment its hours end) plus the whole-day words of cycles issued up to five
+     days before, which exist from their morning.  So the right edge is the ledger's own
+     and it fills as the clock runs.
+     v6.7e fixes the guard that hid all of it: this loop asked isToday() — TRUE FOR
+     EXACTLY ONE ROW — so every day AFTER today was skipped and the Histórico drew no
+     forecast row at all, however full the file was.  The live whole-day number is matched
+     BY DATE (data.json's own day list) instead of paired index arithmetic, and a day the
+     live window lists but the file lacks — an aging table.json — still travels as before:
+     one live number in the column of the run that issued it.  Nothing is invented: hours
+     still to come keep the dash. */
+  const openDays = [...new Set([...vd.slice(firstOpen), ...fdates.filter((d) => d >= todayIso)])]
+    .sort((a, b) => b.localeCompare(a));             // furthest day first, as BASIC lists them
+  for (const d of openDays) {
+    const i = vd.indexOf(d);
+    let r = i < 0 ? Array(NB).fill(null) : (rows[i] || Array(NB).fill(null));
     if (r.length === 2) r = [r[0], null, null, null, r[1], ...Array(NB - 5).fill(null)];
-    const j = liveCol(vd[i]);
-    if (j >= 0 && r[j] == null && live[k] != null) r = r.map((v, x) => x === j ? live[k] : v);
-    if (r.every((v) => v == null)) continue;       // v6.7b (Juanjo): no wholly empty row —
-    body.push(tr(vd[i], r, j));                     // beyond the groups a dash is a day not yet born
+    const j = liveCol(d), k = fdates.indexOf(d);
+    if (j >= 0 && r[j] == null && k >= 0 && live[k] != null) r = r.map((v, x) => x === j ? live[k] : v);
+    if (r.every((v) => v == null)) continue;         // v6.7b (Juanjo): no wholly empty row —
+    body.push(tr(d, r, j));                          // beyond the groups a dash is a day not yet born
   }
-  for (let i = Math.min(seededFrom - 1, vd.length - 1); i >= 0; i--) {
+  for (let i = firstOpen - 1; i >= 0; i--) {
     const r0 = rows[i] || [];
     /* the extended memory rows arrive THIN (measured + own-day 00z only): seat the
        00z in its own group's last column and let the cycle columns it never had
        read "–" — truthfully: those runs are not in the file.  v6.0: the seat pads the
-       row out to all NB cells; five cells in a twenty-two column table made every
+       row out to all NB cells; five cells in a twenty-five column table made every
        long-memory day ragged. */
     body.push(tr(vd[i], r0.length === 2
       ? [r0[0], null, null, null, r0[1], ...Array(NB - 5).fill(null)] : r0));
