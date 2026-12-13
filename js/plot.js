@@ -338,12 +338,13 @@ function tableHtml(T, n, st) {
   const HOURS = "<th>18z</th><th>12z</th><th>06z</th><th>00z</th>";
   const group = (label) => `<th colspan=4>${label}</th>`;
   const NB = 21;                       // what fell, then five groups of four cycles
-  /* v6.0: the same window as the basic list, so the two depths have the same number
-     of rows.  A day that has not closed has ONE number: the live run's.  That run was
-     issued some days BEFORE the day it forecasts, so the figure is seated in THAT
-     group and hour column (meta.cycle_utc says which) and the columns of cycles that
-     have not happened yet read "–".  Nothing is invented: it is the very number the
-     bars and the card print, in the column its own issue date belongs to. */
+  /* v6.0 → v6.7: a day that has not closed carries only truth — the 6-hour pieces
+     whose hours already passed (each from the run that began it, frozen by the
+     intraday backfill), and the whole-day words of cycles issued 1…4 days before,
+     which exist from their own morning.  The newest cycle's live whole-day number
+     still gets seated in the group and hour column its issue date belongs to when
+     the ledger does not hold that cell yet.  Hours still to come read "–".
+     Nothing is invented. */
   const live = (st && fcDays(st)) || [], fdates = fcDates();
   const cyc = ((DATA.models || {})[MODEL_ACTIVE] || {}).cycle_utc || "";
   const liveCol = (d) => {
@@ -357,13 +358,26 @@ function tableHtml(T, n, st) {
       (k === marked ? ` title="${t("k_fc")} · ${t("fc_last")}"` : "") +
       `>${v == null ? DASH : num(v)}</td>`).join("") + "</tr>";
   const body = [];
-  /* the days ahead first, newest promise on top of the pile, exactly as BASIC does */
-  for (let k = Math.min(fdates.length, live.length) - 1; k >= 1; k--) {
-    const r = Array(NB).fill(null), j = liveCol(fdates[k]);
-    if (j >= 0) r[j] = live[k];
-    body.push(tr(fdates[k], r, j));
+  /* v6.7 (Juanjo): the open days travel in table.json too — each row carries the
+     6-hour pieces that ALREADY happened (the intraday backfill freezes a segment the
+     moment its hours end) plus the whole-day words of cycles issued 1…4 days before,
+     which exist from their morning.  The old code seated only the newest cycle's one
+     number per future row; now the whole right edge is the ledger's own, and it fills
+     as the clock runs.  Days past the table's last row (live window > our forward
+     window) still travel as before: one live number in its issue column. */
+  const lastT = (vd[vd.length - 1] || "");
+  const q = fdates.indexOf(lastT);                 // the table's last day inside the live window
+  let seededFrom = vd.length;                      // rows below this index were drawn above
+  for (let k = q, i = vd.length - 1; k >= 0 && i >= 0; k--, i--) {
+    if (!isToday(vd[i])) continue;                 // only the days from today onward
+    seededFrom = i;
+    let r = rows[i] || Array(NB).fill(null);
+    if (r.length === 2) r = [r[0], null, null, null, r[1], ...Array(NB - 5).fill(null)];
+    const j = liveCol(vd[i]);
+    if (j >= 0 && r[j] == null && live[k] != null) r = r.map((v, x) => x === j ? live[k] : v);
+    body.push(tr(vd[i], r, j));
   }
-  for (let i = vd.length - 1; i >= 0; i--) {
+  for (let i = Math.min(seededFrom - 1, vd.length - 1); i >= 0; i--) {
     const r0 = rows[i] || [];
     /* the extended memory rows arrive THIN (measured + own-day 00z only): seat the
        00z in its own group's last column and let the cycle columns it never had

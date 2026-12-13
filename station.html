@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v= is the cache-buster: bump it here (all three pages) whenever the
        CSS, JS or i18n.json changes — see js/plot.js. -->
-  <link rel="stylesheet" href="css/style.css?v=6.7">
+  <link rel="stylesheet" href="css/style.css?v=6.8">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
 </head>
 <body class="station-page">
@@ -49,13 +49,15 @@
     </section>
 
     <section id="sttable-wrap">
-      <!-- v6.0 (Juanjo): «Más detalles» is a FOLD, closed until asked for.  The bars
+      <!-- v6.0 (Juanjo): the table is a FOLD, closed until asked for.  The bars
            above answer "how much"; twenty-one columns of numbers are the story for
            whoever wants them, and the map should not sit below a wall of them.
+           v6.7 (Juanjo): «Más detalles» is now «Histórico» / "History" — that is
+           what the twenty-one columns are.
            Native <details>/<summary>: no script, and keyboard and screen readers get
            the disclosure for free.  The triangle is the province list's own. -->
       <details id="sttable-fold">
-        <summary><h2 data-i18n="table_title">Más detalles</h2></summary>
+        <summary><h2 data-i18n="table_title">Histórico</h2></summary>
         <div id="sttable"></div>
       </details>
     </section>
@@ -66,7 +68,7 @@
   <footer><p id="foot">…</p></footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/plot.js?v=6.7"></script>
-  <script src="js/station.js?v=6.7"></script>
+  <script src="js/plot.js?v=6.8"></script>
+  <script src="js/station.js?v=6.8"></script>
 </body>
 </html>
