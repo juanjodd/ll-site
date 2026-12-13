@@ -330,14 +330,15 @@ function tableHtml(T, n, st) {
     return `<div class=rainwrap><table class="rain simple"><thead>${head}</thead>` +
       `<tbody>${body.join("")}</tbody></table></div>`;
   }
-  /* Cell ORDER is the build's (6th + 7th prompts): the day, what fell, then FIVE
-     groups — the day's OWN runs first, then 1…4 days before — and every group
-     reads 18z 12z 06z 00z, newest hour first.  The own-day 06/12/18z numbers are
+  /* Cell ORDER is the build's (6th + 7th prompts, six groups since v6.7b — Juanjo
+     wanted the next five days present, and the day-5 runs exist): the day, what
+     fell, then the groups — the day's OWN runs first, then 1…5 days before — and
+     every group reads 18z 12z 06z 00z, newest hour first.  The own-day 06/12/18z numbers are
      BUILT across cycles by the backfill (each 6-hour piece from the freshest run
      that can speak for it); nothing is reordered here, index k is cell k. */
   const HOURS = "<th>18z</th><th>12z</th><th>06z</th><th>00z</th>";
   const group = (label) => `<th colspan=4>${label}</th>`;
-  const NB = 21;                       // what fell, then five groups of four cycles
+  const NB = 25;                       // what fell, then six groups of four cycles
   /* v6.0 → v6.7: a day that has not closed carries only truth — the 6-hour pieces
      whose hours already passed (each from the run that began it, frozen by the
      intraday backfill), and the whole-day words of cycles issued 1…4 days before,
@@ -351,7 +352,7 @@ function tableHtml(T, n, st) {
     const back = Math.round((Date.parse(d + "T00:00Z") -
       Date.parse(cyc.slice(0, 10) + "T00:00Z")) / 864e5);
     const pos = [18, 12, 6, 0].indexOf(+cyc.slice(11, 13));
-    return back >= 0 && back <= 4 && pos >= 0 ? 1 + back * 4 + pos : -1;
+    return back >= 0 && back <= 5 && pos >= 0 ? 1 + back * 4 + pos : -1;
   };
   const tr = (d, r, marked = -1) => `<tr><th scope=row>${fmtDayWd(d)}</th>` +
     r.map((v, k) => `<td class="${k === 0 ? "obs" : "fcv"}${zCls(v)}"` +
@@ -391,8 +392,8 @@ function tableHtml(T, n, st) {
   const head = `<tr><th scope=col rowspan=2>${t("th_day")}</th>` +
     `<th scope=col rowspan=2>${t("th_obs")}</th>` +
     group(t("th_day0")) +
-    [1, 2, 3, 4].map(d => group(t(d === 1 ? "th_ago1" : "th_ago", d))).join("") +
-    `</tr><tr class=hrs>${HOURS.repeat(5)}</tr>`;
+    [1, 2, 3, 4, 5].map(d => group(t(d === 1 ? "th_ago1" : "th_ago", d))).join("") +
+    `</tr><tr class=hrs>${HOURS.repeat(6)}</tr>`;
   return `<div class=rainwrap><table class=rain><thead>${head}</thead>` +
     `<tbody>${body.join("")}</tbody></table></div>`;
 }

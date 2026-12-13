@@ -4,7 +4,7 @@
    (five closed days measured beside their 00z, five live forecast days — the
    balloon's picture grown up, with a number on every bar), the day-by-day table
    from table.json (what fell beside EVERY cycle that covered the whole of that
-   day: five groups — own day, then 1…4 days before — each reading 18z 12z 06z
+   day: six groups — own day, then 1…5 days before — each reading 18z 12z 06z
    00z, the own-day fractions built across cycles by the backfill), the two
    hydrological-year accumulations, and a zoomed map that answers "where,
    exactly?".  No new numbers are computed here: plot.js owns the colours and
