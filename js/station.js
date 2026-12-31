@@ -1,5 +1,7 @@
 /* lloverllover — station.js (v3.5→v4.0, Phases 17-23): the page per place.
-   One file for all 294 places: station.html?e=<name> (or the old ?n=ID) renders
+   One file for all 294 places, reached three equivalent ways (v6.13): the clean
+   name-URL /<slug>/ (build.py writes a copy of station.html there), the older
+   station.html?e=<name>, and the older still ?n=ID.  It renders
    the ten-day pair series
    (five closed days measured beside their 00z, five live forecast days — the
    balloon's picture grown up, with a number on every bar), the day-by-day table
@@ -84,9 +86,17 @@ async function bootStation() {
   applyStatic();
   measureScale();                          // the scale is the region's, never this page's alone
   const q = new URLSearchParams(window.location.search);
-  /* 8th prompt: the doors now carry the place's NAME (?e=charco-redondo-embalse);
-     the old numeric ?n=ID keeps working, so nothing ever written 404s. */
-  const want = (q.get("e") || "").trim().toLowerCase();
+  /* 8th prompt: the doors carry the place's NAME; the old ?e=<name> query and the older
+     numeric ?n=ID both keep working, so nothing ever written 404s.
+     v6.13 (Juanjo): the doors now open a CLEAN name-URL — /iznajar/ — and with no query
+     at all the place's slug IS the last path segment.  <base href="../"> in the page has
+     already made every asset resolve from the root, so this ONE file answers every form:
+     /iznajar/  ·  station.html?e=iznajar  ·  station.html?n=ID.  Query wins when present. */
+  let want = (q.get("e") || "").trim().toLowerCase();
+  if (!want && !q.has("n")) {
+    const seg = window.location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+    want = (seg === "station.html" || seg === "index.html") ? "" : seg.toLowerCase();
+  }
   ST = DATA.stations.find(s => q.has("n") ? s.n === +q.get("n") : s.slug === want) || null;
   if (!ST) {
     $("#place").innerHTML = `<h2>${t("not_found")}</h2>

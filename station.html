@@ -3,12 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- v6.13 (Juanjo): the place's own page now also lives at a clean name-URL —
+       /iznajar/ (build.py drops a copy of THIS file at dist/<slug>/index.html for every
+       station, and app.js links straight to it).  One <base> makes the SAME file correct
+       from the site root (/station.html?e=…, ../ off / is /) and from any place folder
+       (/iznajar/, ../ off /iznajar/ is /): every relative href, src and fetch below
+       resolves to the root, so css/, js/, data.json and table.json are found either way
+       and the shared station.js/plot.js never learn they live one level down.  It changes
+       nothing about a root request — /station.html?e=… keeps working, old shares included. -->
+  <base href="../">
   <title>lloverllover</title>
   <meta name="description" content="Lluvia medida y prevista, día a día, en un punto de la red SAIH del sur de España">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v= is the cache-buster: bump it here (all three pages) whenever the
        CSS, JS or i18n.json changes — see js/plot.js. -->
-  <link rel="stylesheet" href="css/style.css?v=6.12">
+  <link rel="stylesheet" href="css/style.css?v=6.13">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌧️</text></svg>">
 </head>
 <body class="station-page">
@@ -68,7 +77,7 @@
   <footer><p id="foot">…</p></footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/plot.js?v=6.12"></script>
-  <script src="js/station.js?v=6.12"></script>
+  <script src="js/plot.js?v=6.13"></script>
+  <script src="js/station.js?v=6.13"></script>
 </body>
 </html>

@@ -190,8 +190,10 @@ function detailLines(st, balloon = false) {
 }
 
 function popupHtml(st) {
-  /* the name is a link to the place's page (6th prompt) */
-  return `<b><a href="station.html?e=${st.slug}" title="${t("goto_hint")}">${st.name}</a></b>` +
+  /* the name is a link to the place's page (6th prompt); v6.13 the door is the clean
+     name-URL (<slug>/), served from the per-station page build.py writes — station.js
+     reads the place from the path.  station.html with an "e" query still works for old shares. */
+  return `<b><a href="${st.slug}/" title="${t("goto_hint")}">${st.name}</a></b>` +
     detailLines(st, true);
 }
 
@@ -215,7 +217,7 @@ function renderCard(st) {
      identification belongs with its name, not at the bottom of the box. */
   $("#card").innerHTML = `
     <div class=cardhead>
-      <h2 class=goto style="border-color:${col}"><a href="station.html?e=${st.slug}"
+      <h2 class=goto style="border-color:${col}"><a href="${st.slug}/"
          title="${t("goto_hint")}">${st.name}</a></h2>
       <p class="meta">${whereLine(st)}${link}</p>
     </div>${detailLines(st)}`;
@@ -233,7 +235,7 @@ function renderDirectory() {
   /* the amount in brackets: compact, and it reads as one line per place */
   const val = (x) => `<span class=val>(${num(x)} ${t("litre_short")})</span>`;
   /* v3.5 (Juanjo): a row's NAME is a door — it opens the place's own page. */
-  const row = (s) => `<li data-n="${s.n}"><a href="station.html?e=${s.slug}" title="${t("goto_hint")}">` +
+  const row = (s) => `<li data-n="${s.n}"><a href="${s.slug}/" title="${t("goto_hint")}">` +
     `${dot(rainSum(s))}<span class=nm>${s.name}</span>${val(rainSum(s))}</a></li>`;
 
   const wet = DATA.stations.filter(s => rainSum(s) >= WET_MIN);
@@ -254,7 +256,7 @@ function renderDirectory() {
         <ul>${list.map(row).join("")}</ul></details>`);
 
   $("#directory").innerHTML = provHtml.join("");
-  /* v3.5: the rows are plain links now (station.html?e=<name>, v3.9) — no click
+  /* v3.5: the rows are plain links now (the clean name-URL <slug>/, v6.13) — no click
      listener, and
      middle-click / "open in new tab" work because they always did what they look like. */
 }
@@ -398,7 +400,8 @@ function select(st, pan = false, scroll = pan) {
      balloon: open the popup.  A place you PICKED is already spelled out in the card, so
               the search never throws a balloon over the map for the same numbers.
    The card's name and the directory rows are NOT here any more — since v3.5 they are
-   links to station.html, the page that answers "tell me about this place" in full.
+   links to the place's own page (v6.13: the clean name-URL /<slug>/), which answers
+   "tell me about this place" in full.
    Either way the marker is emphasised and the map CENTRES on it inside its own box (`select`
    pans), so the dot is sitting there waiting whenever the reader scrolls down. */
 function focusPlace(st, { scroll = "map", balloon = true } = {}) {
